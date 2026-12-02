@@ -314,7 +314,11 @@ dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .doc ol.ms{margin:0;padding-left:0;list-style:none}
 .doc ol.ms li.h{font-weight:700;margin:10px 0 4px}
 .doc ol.ms li.b{padding-left:16px;position:relative;margin:2px 0}
-.doc ol.ms li.b::before{content:"–";position:absolute;left:2px;color:#7A8190}
+.doc ol.ms li.h .n,.doc ol.ms li.b .n{font-family:var(--mono,monospace);font-size:.92em;color:#7A8190;display:inline-block;min-width:30px}
+.doc ol.ms li.b{padding-left:16px;display:grid;grid-template-columns:34px 1fr}.doc ol.ms li.h{display:grid;grid-template-columns:30px 1fr}
+.msp .f{margin-top:12px;display:block}.msp .f textarea{margin-top:4px}
+.doc h5{font-size:12px;margin:14px 0 5px;color:#1B2230;font-weight:700}
+.doc ul.msl{margin:0;padding-left:18px}.doc ul.msl li{margin:2px 0}
 .doc .foot{margin-top:28px;border-top:1px solid #D6D9CF;padding-top:10px;font-size:10.5px;color:#7A8190;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .doc .wm{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%) rotate(-24deg);font-size:120px;font-weight:800;color:rgba(179,38,30,.06);pointer-events:none;letter-spacing:.08em;white-space:nowrap}
 .doc .matrix{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:11px;color:#4A5263}
@@ -552,6 +556,62 @@ const CONDS = {
   night:{l:'Low light / night work', hz:[['Trips and collisions in low light','Operatives',3,3,'Task and access lighting installed before dusk; routes kept lit; Class 3 hi-vis.',1,3]]}
 };
 
+/* ================= Method statement sections ================= */
+const MSK = ['msResp','msPlant','msPermits','msRescue','msEnv'];
+const MSX = {
+  wah_ladder:{ resp:['Operatives using ladders: trained in safe ladder use; pre-use check before every use.'], plant:['Materials hauled up by line or hoist, not carried up ladders.'], hold:['Hold point: ladder pre-use check done and tag in date before use.'], rescue:['Fall from a ladder: do not move the casualty if a back or neck injury is suspected; call 999 and keep them still and warm.'] },
+  wah_tower:{ resp:['Tower erection, alteration and inspection: PASMA-trained operative only.'], hold:['Hold point: tower inspected after erection or alteration and the tag completed before anyone uses it.'], rescue:['Rescue from a tower: use the tower’s own access to reach and bring down a casualty; never climb the outside of the frame.'] },
+  wah_scaff:{ resp:['Scaffold contractor (CISRS-carded): erects, alters and inspects the scaffold; nobody else alters it.'], plant:['Scaffold to TG20 or specific design, with handover certificate and Scafftag.'], hold:['Hold point: scaffold handover certificate received and Scafftag green before first use, after alteration and after bad weather.'], rescue:['Rescue from scaffold: bring the casualty down using the scaffold access; if that is not safe, call 999 and keep them still and supported.'], env:['Nothing thrown from the scaffold; waste lowered in bags or by chute.'] },
+  roof:{ resp:['Roof workers: briefed on fragile surfaces and the rescue plan before going onto the roof.'], plant:['Edge protection system or scaffold edge protection.','Rooflight covers, staging or crawling boards for fragile surfaces.'], permit:['Permit: roof access permit where the principal contractor operates one.'], hold:['Hold point: edge protection and fragile-surface covers in place and checked before roof access.'], rescue:['Rescue from height: a named person stays at ground level while anyone is on the roof; if someone falls or is suspended in a harness, call 999 and recover them without delay using the access in place.'], env:['Roofing waste lowered by chute or hoist into a covered skip; nothing thrown from the roof.'] },
+  mewp:{ resp:['MEWP operator (IPAF): pre-use inspection and safe operation.','Ground rescue person: trained on the ground and emergency lowering controls; stays at the base while the platform is raised.'], plant:['Spreader plates and exclusion barriers for the MEWP base.'], hold:['Hold point: MEWP pre-use inspection complete and LOLER thorough examination in date before elevating.'], rescue:['MEWP rescue: lower the platform with the ground or emergency lowering controls; if the operator is trapped or unresponsive, call 999 and follow the MEWP rescue plan.'] },
+  lifting:{ resp:['Appointed person (lifting): plans the lift and approves the lift plan.','Slinger / signaller: directs every lift; only one person gives signals.'], plant:['Lifting accessories marked with their safe working load.'], permit:['Permit: lift plan approved by the appointed person before lifting starts.'], hold:['Hold point: lift plan briefed, accessories checked and exclusion zone set before each lift.'], rescue:['Lifting incident: stop the lift, keep everyone clear of the suspended load, make the load safe before approaching a casualty.'] },
+  hotworks:{ resp:['Fire watch: a named person stays at the area during hot works and for at least 60 minutes after.'], plant:['Fire blanket at the point of work.','Cylinders with flashback arrestors, stored upright and secured.'], permit:['Permit: hot works permit issued before work starts and closed out after the fire watch.'], rescue:['Fire: raise the alarm, call 999 and evacuate to the assembly point; use an extinguisher only if trained and safe to do so.'], env:['Gas cylinders stored upright, secured and away from heat; empty cylinders returned to the supplier.'] },
+  tools:{ plant:['110V transformer or battery tools; leads routed to avoid trip hazards.'], env:['Noisy work kept to the agreed working hours.'] },
+  dust:{ plant:['Water suppression where on-tool extraction is not practicable.'], hold:['Hold point: extraction or water suppression fitted and RPE fit checked before cutting starts.'], env:['Dust controlled at source and collected by M-class vacuum, not dry sweeping; slurry kept out of drains.'] },
+  excavation:{ resp:['CAT & Genny operator: scans and marks services before any digging.'], plant:['Excavation support (trench boxes or shoring) for excavations over 1.2 m.','Barriers and edge protection around excavations.'], permit:['Permit: permit to dig issued before breaking ground.'], hold:['Hold point: services scanned and marked; excavation inspected at the start of each shift.'], rescue:['Excavation collapse: nobody enters a collapsed excavation to rescue; call 999 and keep everyone back from the edge.'], env:['Spoil stored at least 1 m from edges and away from drains; drains protected from silt run-off.'] },
+  electrical:{ resp:['Competent electrician (ECS / JIB): carries out isolation and all electrical work.'], plant:['Lock-off kit and personal padlocks for each person working on the system.'], permit:['Permit: permit to work or isolation certificate for the system being worked on.'], hold:['Hold point: circuit isolated, locked off and proved dead before work starts.'], rescue:['Electric shock: isolate the supply before touching the casualty, or move them clear with a dry non-conductive object; call 999 and start CPR if needed.'] },
+  manual:{ plant:['Trolleys, sack trucks or hoists for heavy and bulky items.'] },
+  coshh:{ plant:['Spill kit suited to the products in use.'], rescue:['Chemical exposure: follow the first aid section of the safety data sheet; take the data sheet to hospital if treatment is needed.'], env:['Substances stored as the data sheets say; empty containers and spills disposed of as hazardous waste where required.'] },
+  asbestos:{ resp:['Supervisor: checks the asbestos survey for the work area before any intrusive work.'], hold:['Hold point: asbestos survey checked for the work area before drilling, cutting or removal.'], rescue:['Suspect asbestos disturbed: stop work, leave and close off the area, inform the supervisor; do not clean up.'], env:['Any asbestos waste handled only by a licensed or competent contractor and consigned as hazardous waste.'] },
+  public:{ plant:['Heras fencing or barriers and signage around the work area.'], hold:['Hold point: barriers and signage in place before work starts each day.'] },
+  occupied:{ resp:['Building manager: agrees working hours and noisy-work windows; kept informed daily.'], env:['Noisy and dusty work only in the agreed windows; fire escape routes kept clear.'] },
+  overhead:{ plant:['GS6 goal posts and barriers under overhead lines.'], permit:['Permit: permit for plant or long materials near overhead lines, agreed with the DNO where needed.'] },
+  traffic:{ resp:['Banksman: trained; controls all reversing and deliveries.'], hold:['Hold point: traffic management in place before deliveries or plant movements.'] },
+  lone:{ rescue:['Lone worker: check-in calls at agreed times; a missed check-in is escalated by the supervisor straight away.'] },
+  water:{ plant:['Lifejackets, throw line and rescue equipment at the water’s edge.'], rescue:['Person in water: throw a line or buoyancy aid; never enter the water to rescue; call 999.'] },
+  night:{ plant:['Task and access lighting installed before dusk.'] }
+};
+function genMS(d){
+  const src=[...(d.tasks||[]),...(d.conds||[])].map(k=>MSX[k]).filter(Boolean);
+  const pick=f=>uniq(src.flatMap(x=>x[f]||[]));
+  const lic=(S&&S.settings&&S.settings.licensee)||'the consultancy';
+  const people=(d.crew||[]).map(person).filter(Boolean);
+  const faNames=RAMSONLY?String(d.firstAider||'').trim():people.filter(p=>bestCert(p,['FAW','EFAW'])).map(p=>p.name).join(', ');
+  const L=a=>a.map(x=>'- '+x).join('\n');
+  const resp=[
+    'Principal contractor'+(d.pc?' ('+d.pc+')':'')+': site rules, induction, permits and coordination with other trades.',
+    lic+(d.preparedBy?' ('+d.preparedBy+')':'')+': prepared this RAMS; reviews it if the scope, method or site conditions change.',
+    'Site supervisor: briefs this RAMS, checks controls and hold points before work starts, monitors the work and has authority to stop it.',
+    'Operatives: work to this RAMS, sign the briefing record, use the PPE and equipment provided, and report hazards, defects and near misses.',
+    'First aider: '+(faNames||'to be named before work starts')+'.',
+    'Site contact'+(d.contact?' ('+d.contact+')':'')+': access, liaison with occupants and handover at the end of the job.',
+    ...pick('resp')];
+  const plant=[...kitFor(d).map(t=>ASSET_TYPES[t].l+': '+ASSET_TYPES[t].insp+' in date'), ...pick('plant'),
+    'Materials: as specified for the job; stored safely away from edges, access routes and fire exits.'];
+  const permits=['Hold point: this RAMS briefed and the briefing record signed by everyone before work starts.', ...pick('permit'), ...pick('hold')];
+  const rescue=['Emergency services: 999, giving the site address in section 1.',
+    'Nearest A&E: '+(d.hospital||'see section 8')+'. Assembly point: '+(d.assembly||'see section 8')+'.',
+    'Any incident: stop work, make the area safe, give first aid, then report to the supervisor and '+lic+' the same day.', ...pick('rescue')];
+  const env=['Waste segregated and removed regularly; work area left clean and safe at the end of each shift.',
+    'Drains and watercourses protected from run-off, dust slurry and spills.', ...pick('env')];
+  return {msResp:L(resp), msPlant:L(plant), msPermits:L(permits), msRescue:L(rescue), msEnv:L(env)};
+}
+function msFill(d,force){
+  d.msEdited=(force||!d.msEdited)?{}:d.msEdited;
+  const g=genMS(d); MSK.forEach(k=>{ if(!d.msEdited[k]||!d[k]) d[k]=g[k]; });
+}
+function msOf(r){ const g=(MSK.some(k=>!r[k]))?genMS(r):{}; const o={}; MSK.forEach(k=>o[k]=r[k]||g[k]); return o; }
+
 /* ================= Risk scoring ================= */
 const band = (l,s) => { const n=l*s; return n>=12?'H':n>=5?'M':'L'; };
 const BANDN = {L:'Low', M:'Medium', H:'High'};
@@ -601,9 +661,31 @@ const ui={view:'dash', ws:'all', f:{q:'',type:'',status:''}, wiz:null, docId:nul
 let MODAL_OK=null;
 
 function save(){ if(DEMO) return; try{ localStorage.setItem(STORE, JSON.stringify(S)); }catch(e){} }
+/* PRESET: a customer's onboarding data, injected by import_onboarding.py. null = use sample data. */
+const PRESET = null;
+function normalize(o){
+  o.settings=Object.assign({licensee:CFG.licensee, preparer:CFG.preparer}, o.settings||{});
+  ['clients','crew','assets','rams','log'].forEach(k=>{ if(!Array.isArray(o[k])) o[k]=[]; });
+  o.crew.forEach(p=>{ p.certs=p.certs||{}; p.role=p.role||''; });
+  o.assets.forEach(a=>{ const T=ASSET_TYPES[a.type]||ASSET_TYPES.firstaid; if(!ASSET_TYPES[a.type]) a.type='firstaid'; a.status=a.status||'S'; a.hist=a.hist||[]; a.note=a.note||''; a.job=a.job||null; if(!a.last&&a.next) a.last=addDays(a.next,-T.every); if(!a.next) a.next=addDays(a.last||TODAY,T.every); if(!a.last) a.last=addDays(a.next,-T.every); });
+  const prev=S; S=o;
+  o.rams.forEach(r=>{
+    const c=o.clients.find(x=>x.id===r.client)||{};
+    const d={id:uid('r'), ref:'', rev:1, client:'', site:'', address:'', start:addDays(TODAY,7), days:1, pc:'', contact:c.contact||'', contactPhone:c.phone||'', scope:'', preparedBy:o.settings.preparer,
+      tasks:[], conds:[], crew:[], kit:[], risks:[], ppeExtra:'', firstAider:'', hospital:c.hospital||'', assembly:c.assembly||'', method:'', methodEdited:false, status:'Draft', approver:'', approvedOn:'', note:'First issue', signoff:{}, ramsRef:'', created:new Date().toISOString(), updated:new Date().toISOString()};
+    Object.keys(d).forEach(k=>{ if(r[k]===undefined||r[k]===null||(k==='hospital'&&!r[k])||(k==='assembly'&&!r[k])) r[k]=d[k]; });
+    r.tasks=r.tasks.filter(k=>TASKS[k]); r.conds=r.conds.filter(k=>CONDS[k]);
+    if(!r.risks.length&&r.tasks.length) syncRisks(r);
+    if(!r.method) r.method=genMethod(r);
+    if(MSK.some(k=>!r[k])) msFill(r);
+  });
+  let n=0; o.rams.forEach(r=>{ if(!r.ref){ const y=TODAY.slice(0,4); r.ref=(READYONLY?'JOB-':'RAMS-')+y+'-'+String(++n).padStart(4,'0'); } });
+  o.v=1; S=prev; return o;
+}
 function load(){
   if(DEMO) return seed();
-  try{ const raw=localStorage.getItem(STORE); if(raw){ const o=JSON.parse(raw); if(o&&o.v===1&&Array.isArray(o.rams)) return o; } }catch(e){}
+  try{ const raw=localStorage.getItem(STORE); if(raw){ const o=JSON.parse(raw); if(o&&o.v===1&&Array.isArray(o.rams)) return normalize(o); } }catch(e){}
+  if(PRESET) return normalize(JSON.parse(JSON.stringify(PRESET)));
   return seed();
 }
 const client = id => S.clients.find(c=>c.id===id);
@@ -670,7 +752,7 @@ function seed(){
     const d=Object.assign({id:uid('r'), ref:'', rev:1, client:'', site:'', address:'', start:D(7), days:5, pc:'', contact:'', contactPhone:'', scope:'', preparedBy:CFG.preparer,
       tasks:[], conds:[], crew:[], kit:[], risks:[], ppeExtra:'', hospital:'', assembly:'', method:'', methodEdited:false, status:'Draft', approver:'', approvedOn:'', note:'First issue', signoff:{}, created:'', updated:''}, o);
     const c=client(d.client); d.hospital=d.hospital||c.hospital; d.assembly=d.assembly||c.assembly; d.contact=d.contact||c.contact; d.contactPhone=d.contactPhone||c.phone;
-    syncRisks(d); d.method=genMethod(d); st.rams.push(d); return d;
+    syncRisks(d); d.method=genMethod(d); msFill(d); st.rams.push(d); return d;
   };
   mk({ref:'RAMS-2026-0009', client:'c1', site:'Gutter & fascia replacement, The Old Rectory', address:'Haddenham, Cambridgeshire CB6', start:D(-40), days:4, pc:'Client (domestic)', scope:'Remove and replace uPVC gutters, fascias and soffits to the rear elevation from a mobile access tower.', tasks:['wah_tower','tools','manual'], conds:['weather'], crew:['p1','p2'], kit:['a1','a6','a7'], status:'Closed', approver:CFG.preparer, approvedOn:D(-46), created:D(-48)+'T09:00:00Z', updated:D(-35)+'T09:00:00Z'});
   mk({ref:'RAMS-2026-0012', rev:1, client:'c1', site:'Re-roof, 14 Mill Lane', address:'Littleport, Cambridgeshire CB6', start:D(3), days:10, pc:'Brackmoor Roofing Ltd', scope:'Strip existing concrete tiles and battens, install new breathable membrane, battens and natural slate to main roof; replace lead flashings to chimney.', tasks:['wah_scaff','roof','tools','manual','coshh'], conds:['public','weather'], crew:['p1','p2','p3','p4'], kit:['a1','a2','a3','a6','a7','a8'], status:'Superseded', approver:CFG.preparer, approvedOn:D(-28), created:D(-30)+'T10:00:00Z', updated:D(-28)+'T15:00:00Z'});
@@ -839,7 +921,7 @@ function renderShell(){
   $('#nav').innerHTML=NAV.map(n=>n==='-'?'<div class="sep"></div>':`<button data-act="go" data-arg="${n[0]}" class="${(ui.view===n[0]||(n[0]==='new'&&ui.view==='wizard')||(n[0]==='rams'&&ui.view==='doc'))?'active':''}">${n[1]}${n[2]&&c[n[2]]?`<span class="count">${c[n[2]]}</span>`:''}</button>`).join('')+`<div class="sep"></div><button class="theme" data-act="theme" aria-label="Switch to ${dark?'light':'dark'} mode">${dark?'Light mode':'Dark mode'}${dark?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>'}</button>`;
   $('#ws').innerHTML=opt('all','All clients',ui.ws==='all')+S.clients.map(x=>opt(x.id,x.name,ui.ws===x.id)).join('');
   $('#licensee').textContent=S.settings.licensee;
-  $('#sidefoot').innerHTML=`Licensed to <b>${esc(S.settings.licensee)}</b><br>Licence <span class="mono">${esc(CFG.licence)}</span><br>Sample data, fictional ${READYONLY?'company':'clients'}<br>&copy; ${esc(CFG.vendor)} 2026 &middot; <a href="${CFG.vendorSite}" target="_blank" rel="noopener">emilendres.com</a>`;
+  $('#sidefoot').innerHTML=`Licensed to <b>${esc(S.settings.licensee)}</b><br>Licence <span class="mono">${esc(CFG.licence)}</span><br>${PRESET?'':'Sample data, fictional '+(READYONLY?'company':'clients')+'<br>'}&copy; ${esc(CFG.vendor)} 2026 &middot; <a href="${CFG.vendorSite}" target="_blank" rel="noopener">emilendres.com</a>`;
 }
 function render(keepScroll){
   renderShell();
@@ -1079,6 +1161,7 @@ function wStep3(d){
 }
 function wStep4(d){
   if(!d.methodEdited) d.method=genMethod(d);
+  msFill(d);
   const people=d.crew.map(person).filter(Boolean);
   const fa=people.filter(p=>bestCert(p,['FAW','EFAW'])?.e>=d.start);
   const hs=d.risks.map(r=>band(r.rL,r.rS));
@@ -1097,9 +1180,13 @@ function wStep4(d){
       ${fld('Assembly point',inp('assembly',d.assembly))}
       ${RAMSONLY?fld('First aider(s) on site',inp('firstAider',d.firstAider||'','text','placeholder="Name (FAW / EFAW)"')):`<div class="f"><span>First aiders (from crew)</span><div style="padding-top:6px">${fa.length?fa.map(p=>esc(p.name)).join(', '):'<span style="color:var(--red)">None in date</span>'}</div></div>`}
     </div></div>
-    <div class="panel"><h2>Method statement <small><button class="btn ghost sm" data-act="regenMethod">Rebuild from selections</button></small></h2>
-      <textarea data-bind="method" rows="16" style="width:100%;font-size:12.5px">${esc(d.method)}</textarea>
-      <p class="hint">Lines starting “1.” become headings; lines starting “-” become steps.</p></div>
+    <div class="panel msp"><h2>Method statement <small><button class="btn ghost sm" data-act="regenMethod">Rebuild from selections</button></small></h2>
+      <p class="hint" style="margin-top:0">Written from the activities and site conditions you chose. Edit any section for this site; lines starting “-” become separate points.</p>
+      ${[['msResp','Responsibilities',6],['msPlant','Plant, equipment & materials',5],['msPermits','Permits & hold points',5]].map(([k,l,n])=>fld(l,`<textarea data-bind="${k}" rows="${n}" style="width:100%;font-size:12.5px">${esc(d[k]||'')}</textarea>`)).join('')}
+      ${fld('Sequence of works',`<textarea data-bind="method" rows="14" style="width:100%;font-size:12.5px">${esc(d.method)}</textarea>`)}
+      <p class="hint">In the sequence, lines starting “1.” become stage headings and are numbered with their steps (1.1, 1.2…).</p>
+      ${[['msRescue','Emergency & rescue',5],['msEnv','Waste & environment',4]].map(([k,l,n])=>fld(l,`<textarea data-bind="${k}" rows="${n}" style="width:100%;font-size:12.5px">${esc(d[k]||'')}</textarea>`)).join('')}
+    </div>
   </div>
   <div class="stack">
     <div class="panel"><h2>Approval</h2><div class="fields" style="grid-template-columns:1fr">
@@ -1124,6 +1211,7 @@ function saveWizard(stay){
     d.approvedOn=TODAY;
   } else { d.approvedOn=''; }
   if(!d.methodEdited) d.method=genMethod(d);
+  msFill(d);
   const now=new Date().toISOString(); let rec;
   if(w.editingId){ const i=S.rams.findIndex(x=>x.id===w.editingId); rec={...S.rams[i], ...JSON.parse(JSON.stringify(d)), updated:now}; S.rams[i]=rec; }
   else { rec={...JSON.parse(JSON.stringify(d)), id:uid('r'), ref:d.ref||nextRef(), created:now, updated:now}; S.rams.push(rec); w.editingId=rec.id; d.ref=rec.ref; }
@@ -1141,7 +1229,9 @@ VIEWS.doc=()=>{
   const people=r.crew.map(person).filter(Boolean), items=r.kit.map(asset).filter(Boolean);
   const reqC=uniq(reqsFor(r).flatMap(q=>q.c));
   const fa=people.filter(p=>bestCert(p,['FAW','EFAW']));
-  const ms=String(r.method||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>/^\d+\./.test(l)?`<li class="h">${esc(l)}</li>`:`<li class="b">${esc(l.replace(/^[-•]\s*/,''))}</li>`).join('');
+  let hn=0, sn=0;
+  const ms=String(r.method||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{ const m=l.match(/^(\d+)\.\s*(.*)$/); if(m){ hn=+m[1]; sn=0; return `<li class="h"><span class="n">${hn}</span>${esc(m[2])}</li>`; } sn++; return `<li class="b"><span class="n">${hn?hn+'.'+sn:sn}</span>${esc(l.replace(/^[-•]\s*/,''))}</li>`; }).join('');
+  const M=msOf(r); const ul=t=>`<ul class="msl">${String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>`<li>${esc(l.replace(/^[-•]\s*/,''))}</li>`).join('')}</ul>`;
   const editable=isLatest&&(r.status==='Draft'||r.status==='In review');
   return `<div class="top no-print"><div><h1>${esc(r.ref)} <span class="muted" style="font-weight:600">Rev ${r.rev}</span></h1><p>${esc(r.site)} · ${esc(c.name)}</p></div><div class="right"><span class="date">${fmt(TODAY)}</span></div></div>
   <div class="doc-bar">
@@ -1163,7 +1253,13 @@ VIEWS.doc=()=>{
     <h4>3. Risk assessment</h4>
     <table><thead><tr><th style="width:24px">#</th><th>Hazard</th><th>Who is at risk</th><th>Initial</th><th>Control measures</th><th>Residual</th></tr></thead><tbody>${r.risks.map((x,i)=>`<tr><td class="mono">${i+1}</td><td><b>${esc(x.h)}</b></td><td>${esc(x.who)}</td><td>${rb(x.iL,x.iS)}</td><td>${esc(x.c)}</td><td>${rb(x.rL,x.rS)}</td></tr>`).join('')}</tbody></table>
     <div class="matrix"><span>Likelihood × Severity (1–5 each)</span><span class="rb L">1–4 Low</span><span class="rb M">5–10 Medium</span><span class="rb H">12–25 High</span></div>
-    <h4>4. Method statement</h4><ol class="ms">${ms}</ol>
+    <h4>4. Method statement</h4>
+    <h5>Responsibilities</h5>${ul(M.msResp)}
+    <h5>Plant, equipment &amp; materials</h5>${ul(M.msPlant)}
+    <h5>Permits &amp; hold points</h5>${ul(M.msPermits)}
+    <h5>Sequence of works</h5><ol class="ms">${ms}</ol>
+    <h5>Emergency &amp; rescue</h5>${ul(M.msRescue)}
+    <h5>Waste &amp; environment</h5>${ul(M.msEnv)}
     <h4>5. Personal protective equipment</h4><p style="margin:0">${ppeFor(r).map(esc).join(' · ')}</p>
     ${RAMSONLY?`<h4>6. Competence required</h4>
     <table><thead><tr><th>Requirement</th><th>Who</th><th>Accepted cards / training</th></tr></thead><tbody>${reqsFor(r).map(q=>`<tr><td><b>${esc(q.why)}</b></td><td>${q.who==='all'?'Everyone on site':'At least one person on site'}</td><td>${q.c.map(c=>esc(CERTS[c].l)).join(' or ')}</td></tr>`).join('')}</tbody></table>
@@ -1299,7 +1395,7 @@ VIEWS.settings=()=>head('Settings & licence')+`<div class="grid g-2e">
   <div class="panel"><h2>Licence</h2><dl class="kv"><dt>Licensed to</dt><dd>${esc(S.settings.licensee)}</dd><dt>Licence key</dt><dd class="mono">${esc(CFG.licence)}</dd><dt>Plan</dt><dd>${esc(CFG.plan)}</dd><dt>Status</dt><dd><span class="chip s">${DEMO?'Public demo':'Active (demo)'}</span></dd><dt>Supplier</dt><dd>${esc(CFG.vendor)} · <a href="${CFG.vendorSite}" target="_blank" rel="noopener">emilendres.com</a></dd></dl>
   <p class="hint">Demo build: online licence checks are switched off and all data stays in this browser.</p></div>
   <div class="panel"><h2>Your data</h2><p class="hint" style="margin-top:0">Data is saved in this browser. Back it up as a file of text you can paste back later.</p>
-  ${DEMO?'<p class="hint">Backup and restore are switched off in the public demo.</p>':''}<div class="actions" ${DEMO?'hidden':''}><button class="btn" data-act="backup">Back up data</button><button class="btn" data-act="restore">Restore from backup</button><button class="btn danger" data-act="reset">Reset to sample data</button></div></div>
+  ${DEMO?'<p class="hint">Backup and restore are switched off in the public demo.</p>':''}<div class="actions" ${DEMO?'hidden':''}><button class="btn" data-act="backup">Back up data</button><button class="btn" data-act="restore">Restore from backup</button><button class="btn danger" data-act="reset">${PRESET?'Reset to starting data':'Reset to sample data'}</button></div></div>
 </div>`;
 
 /* ================= Drawer / modal ================= */
@@ -1355,12 +1451,12 @@ const ACT={
   crewAll(){ ui.crewAll=!ui.crewAll; render(true); },
   addHz(){ const h=$('#nh-h').value.trim(); if(!h) return toast('Enter the hazard'); ui.wiz.d.risks.push({h,who:$('#nh-w').value.trim()||'Operatives',iL:3,iS:3,c:$('#nh-c').value.trim()||'Controls to be agreed.',rL:2,rS:3,src:'custom'}); render(true); },
   rmHz(i){ ui.wiz.d.risks.splice(+i,1); render(true); },
-  regenMethod(){ const d=ui.wiz.d; d.methodEdited=false; d.method=genMethod(d); render(true); toast('Method statement rebuilt'); },
+  regenMethod(){ const d=ui.wiz.d; d.methodEdited=false; d.method=genMethod(d); msFill(d,true); render(true); toast('Method statement rebuilt'); },
   print(){
     if(!EMBED){ try{ window.print(); return; }catch(e){} }
     info('Print or save as PDF','Printing is switched off in this preview. In your installed copy this button opens the print dialog, already laid out for A4 with the client letterhead. Choose “Save as PDF” to email it.');
   },
-  copyDoc(id){ const r=ramsById(id), c=client(r.client); const t=[`${c.name} · RISK ASSESSMENT & METHOD STATEMENT`,`${r.ref} Rev ${r.rev} · ${r.status}`,'',`Site: ${r.site}`,`Address: ${r.address}`,`Dates: ${fmt(r.start)} to ${fmt(jobEnd(r))}`,`Approved by: ${r.approver||'—'} ${r.approvedOn?fmt(r.approvedOn):''}`,'','SCOPE',r.scope,'','RISK ASSESSMENT',...r.risks.map((x,i)=>`${i+1}. ${x.h} (${x.who}) · initial ${x.iL*x.iS} · residual ${x.rL*x.rS} ${BANDN[band(x.rL,x.rS)]}\n   Controls: ${x.c}`),'','METHOD STATEMENT',r.method,'','PPE: '+ppeFor(r).join(', '),'',`EMERGENCY: 999 · A&E: ${r.hospital} · Assembly: ${r.assembly}`].join('\n'); showText('Copy RAMS as text',t); },
+  copyDoc(id){ const r=ramsById(id), c=client(r.client); const t=[`${c.name} · RISK ASSESSMENT & METHOD STATEMENT`,`${r.ref} Rev ${r.rev} · ${r.status}`,'',`Site: ${r.site}`,`Address: ${r.address}`,`Dates: ${fmt(r.start)} to ${fmt(jobEnd(r))}`,`Approved by: ${r.approver||'—'} ${r.approvedOn?fmt(r.approvedOn):''}`,'','SCOPE',r.scope,'','RISK ASSESSMENT',...r.risks.map((x,i)=>`${i+1}. ${x.h} (${x.who}) · initial ${x.iL*x.iS} · residual ${x.rL*x.rS} ${BANDN[band(x.rL,x.rS)]}\n   Controls: ${x.c}`),'','METHOD STATEMENT',...(()=>{const M=msOf(r); return ['Responsibilities',M.msResp,'Plant, equipment & materials',M.msPlant,'Permits & hold points',M.msPermits,'Sequence of works',r.method,'Emergency & rescue',M.msRescue,'Waste & environment',M.msEnv];})(),'','PPE: '+ppeFor(r).join(', '),'',`EMERGENCY: 999 · A&E: ${r.hospital} · Assembly: ${r.assembly}`].join('\n'); showText('Copy RAMS as text',t); },
   copyReady(id){ const r=ramsById(id), a=assess(r); const t=[`READINESS: ${VERD[a.verdict].t}`,`${r.ref}${READYONLY?' · RAMS '+(r.ramsRef||'awaited'):' Rev '+r.rev} · ${r.site} · ${client(r.client)?.name}`,`${fmt(a.start)} to ${fmt(a.end)} · checked ${fmt(TODAY)}`,'',...a.checks.filter(x=>x.lvl!=='pass').map(x=>`[${x.lvl.toUpperCase()}] ${x.t.replace(/<[^>]+>/g,'')}: ${x.p.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&#39;/g,"'")}`),'',`${a.checks.filter(x=>x.lvl==='pass').length} checks passed.`].join('\n'); showText('Readiness summary',t); },
   bookKit(id){ const r=ramsById(id); const items=r.kit.map(asset).filter(a=>a&&a.status==='S'); ask('Book out '+items.length+' item(s) to '+r.ref+'?','They’ll show as On job until returned or the job is closed.','Book out',false,()=>{ items.forEach(a=>{ a.status='D'; a.job=r.ref; a.hist.push({t:new Date().toISOString(),msg:'Booked out to '+r.ref}); }); log(items.length+' item(s) booked out to '+r.ref); save(); render(true); toast('Kit booked out'); }); },
   returnKit(id){ const r=ramsById(id); let n=0; S.assets.forEach(a=>{ if(a.job===r.ref){ a.status='S'; a.job=null; n++; a.hist.push({t:new Date().toISOString(),msg:'Returned from '+r.ref}); } }); log(n+' item(s) returned from '+r.ref); save(); render(true); toast(n+' item(s) returned'); },
@@ -1390,8 +1486,8 @@ const ACT={
   exportCrew(){ showText('Crew & competence (CSV)',csv([['Name','Role','Client',...Object.values(CERTS).map(c=>c.l)],...S.crew.filter(p=>inWs(p.client)).map(p=>[p.name,p.role,client(p.client)?.name,...Object.keys(CERTS).map(k=>p.certs[k]||'')])]),'crew-competence.csv'); },
   saveSettings(){ const v=formVals($('#sform')); S.settings.licensee=v.licensee.trim()||CFG.licensee; S.settings.preparer=v.preparer.trim(); log('Settings updated'); save(); render(true); toast('Saved'); },
   backup(){ showText('Backup',JSON.stringify(S),'rams-readiness-backup.json'); },
-  restore(){ ask('Restore from backup','Paste the backup text. This replaces everything in this browser.','Restore',true,v=>{ try{ const o=JSON.parse(v.data); if(!o||o.v!==1||!Array.isArray(o.rams)) throw 0; S=o; save(); ui.view='dash'; render(); toast('Restored'); }catch(e){ info('That backup didn’t load','Check you pasted the whole backup text.'); } },`<textarea name="data" class="copy" placeholder="Paste backup here"></textarea>`); },
-  reset(){ ask('Reset to sample data?','Everything you’ve entered in this browser will be replaced with the sample clients.','Reset',true,()=>{ S=seed(); save(); ui.ws='all'; ui.view='dash'; render(); toast('Sample data loaded'); }); }
+  restore(){ ask('Restore from backup','Paste the backup text. This replaces everything in this browser.','Restore',true,v=>{ try{ const o=JSON.parse(v.data); if(!o||o.v!==1||!Array.isArray(o.rams)) throw 0; S=normalize(o); save(); ui.view='dash'; render(); toast('Restored'); }catch(e){ info('That backup didn’t load','Check you pasted the whole backup text.'); } },`<textarea name="data" class="copy" placeholder="Paste backup here"></textarea>`); },
+  reset(){ ask(PRESET?'Reset to starting data?':'Reset to sample data?',PRESET?'Everything entered since set-up will be replaced with the data you started with.':'Everything you’ve entered in this browser will be replaced with the sample clients.','Reset',true,()=>{ S=PRESET?normalize(JSON.parse(JSON.stringify(PRESET))):seed(); save(); ui.ws='all'; ui.view='dash'; render(); toast('Data reset'); }); }
 };
 
 /* ================= Events ================= */
@@ -1403,7 +1499,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
   const t=e.target;
-  if(t.dataset.bind&&ui.wiz){ const k=t.dataset.bind; ui.wiz.d[k]= k==='days'?Math.max(1,parseInt(t.value)||1):t.value; if(k==='method') ui.wiz.d.methodEdited=true; return; }
+  if(t.dataset.bind&&ui.wiz){ const k=t.dataset.bind; ui.wiz.d[k]= k==='days'?Math.max(1,parseInt(t.value)||1):t.value; if(k==='method') ui.wiz.d.methodEdited=true; if(MSK.includes(k)){ ui.wiz.d.msEdited=ui.wiz.d.msEdited||{}; ui.wiz.d.msEdited[k]=true; } return; }
   if(t.dataset.risk&&ui.wiz&&t.tagName==='TEXTAREA'){ const [i,k]=t.dataset.risk.split(':'); ui.wiz.d.risks[+i][k]=t.value; return; }
   if(t.dataset.on==='q'){ ui.f.q=t.value; refreshTable(); }
 });
