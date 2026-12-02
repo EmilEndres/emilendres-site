@@ -21,6 +21,18 @@
    TYPE: Archivo for words, DM Mono for refs, dates and counts.
    LAYOUT: dark module sidebar, a wide working sheet, a side drawer for detail and an in-page dialog for confirmations.
 */
+#gate{position:fixed;inset:0;z-index:200;background:#1B2230;display:none;flex-direction:column;align-items:center;justify-content:center;gap:30px;padding:24px;overflow:auto}
+#gate .gbig{width:min(340px,78vw);height:auto;display:block}
+#gate .gbox{background:#FBFBF8;color:#1B2230;width:100%;max-width:400px;border-radius:6px;padding:32px 30px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+#gate .glogo{display:inline-grid;place-items:center;border:2px solid #1B2230;font-weight:800;font-size:13px;min-width:44px;height:44px;padding:0 6px;margin-bottom:12px}
+#gate .gname{font-weight:700;font-size:17px;margin-bottom:22px}#gate .gname small{display:block;font-weight:500;font-size:12.5px;color:#7A8190}
+#gate h1{font-size:22px;margin:0 0 6px}#gate .gsub{color:#4A5263;margin:0 0 16px;font-size:14.5px;line-height:1.5}
+#gate form{display:grid;gap:12px}#gate label{display:grid;gap:5px;font-size:12.5px;font-weight:600;color:#4A5263}#gate input{font:inherit;padding:10px 11px;border:1px solid #C9CDC3;border-radius:3px;background:#fff;color:#1B2230;caret-color:#1B2230;-webkit-text-fill-color:#1B2230}
+#gate input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset}#gate input::placeholder{color:#7A8190;-webkit-text-fill-color:#7A8190}#gate a{color:#2A56C9}
+#gate .btn{width:100%;justify-content:center}#gate .glink{margin:14px 0 0;font-size:13.5px}#gate .gfoot{margin:18px 0 0;font-size:12.5px;color:#7A8190}
+#gate .gmsg{background:#E8F1EC;border-left:3px solid #2F7D57;padding:9px 11px;font-size:13.5px;margin:0 0 14px}#gate .gmsg.bad{background:#F8E6E4;border-color:#B23A32}
+#cbanner{display:none;background:#FBEED4;border:1px solid #E7C98F;color:#5B3D08;padding:10px 14px;font-size:13.5px;margin:0 0 16px;border-radius:3px}
+@media print{#gate,#cbanner{display:none!important}}
 :root{
   --paper:#F1F2ED; --sheet:#FBFBF8; --field:#FFFFFF; --hover:#F3F5F9;
   --ink:#1B2230; --ink2:#4A5263; --muted:#7A8190;
@@ -285,6 +297,13 @@ dl.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
 .ccard{background:var(--sheet);border:1px solid var(--rule);border-top:5px solid var(--cc);padding:16px 18px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:10px}
 .ccard:hover{border-color:var(--ink2);border-top-color:var(--cc)}
+.logo-pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px}.logo-prev{width:170px;height:58px;border:1px dashed var(--rule);display:flex;align-items:center;justify-content:center;background:#fff;padding:6px}.logo-prev img{max-width:100%;max-height:100%;object-fit:contain}
+.logo-pick label.btn{cursor:pointer}.logo-f{display:block;margin-bottom:12px}.logo-f>small{display:block;margin-top:4px}
+#logo.img{flex:0 0 100%;border:0;background:#fff;padding:6px 8px;width:100%;min-width:0;max-width:100%;height:52px;display:flex;align-items:center;justify-content:flex-start;border-radius:3px}#logo .sblogo{height:38px;width:auto;max-width:100%;object-fit:contain;display:block}
+.brand:has(#logo.img){flex-wrap:wrap}
+.ccard .lmark{width:84px;height:42px;flex:0 0 84px;background:#fff;display:flex;align-items:center;justify-content:center;padding:2px}.ccard .lmark img{max-width:100%;max-height:100%;object-fit:contain}
+.doc .lhlogo{width:190px;height:62px;display:flex;align-items:center}.doc .lhlogo img{max-width:100%;max-height:100%;object-fit:contain;object-position:left center}
+.doc .cslogo{flex:0 0 auto;height:30px;display:flex;align-items:center}.doc .cslogo img{max-height:30px;max-width:130px;object-fit:contain}
 .ccard .hd{display:flex;gap:12px;align-items:center}
 .ccard .mark{width:42px;height:42px;background:var(--cc);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;flex:0 0 42px}
 .ccard .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border-top:1px solid var(--rule2);padding-top:10px}
@@ -412,6 +431,7 @@ const CFG = {
   licence:'DEMO-7Q4K-2026', plan:PRODUCT.plan
 };
 const STORE = 'rams-readiness.v1.'+MODE;
+const CLOUD = null; /* hosted app: Firebase web config; null = this browser only */
 const stLabel = s => READYONLY ? ({'Draft':'Awaiting RAMS','In review':'Awaiting RAMS','Approved':'RAMS approved'}[s]||s) : s;
 const EMBED = (()=>{ try { return window.self !== window.top; } catch(e){ return true; } })();
 
@@ -612,6 +632,31 @@ function msFill(d,force){
 }
 function msOf(r){ const g=(MSK.some(k=>!r[k]))?genMS(r):{}; const o={}; MSK.forEach(k=>o[k]=r[k]||g[k]); return o; }
 
+/* ================= Logos (uploaded consultancy / client logos; sample logos are fictional) ================= */
+const SVGLOGO = (icon,name,sub,col) => 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 100"><g fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${icon}</g><text x="104" y="52" font-family="Helvetica,Arial,sans-serif" font-size="38" font-weight="800" letter-spacing="1" fill="#1B2230">${name}</text><text x="106" y="80" font-family="Helvetica,Arial,sans-serif" font-size="17" font-weight="600" letter-spacing="4.5" fill="${col}">${sub}</text></svg>`);
+const SAMPLE_LOGOS = {
+  consult: SVGLOGO('<path d="M50 12 L84 24 V50 C84 70 69 84 50 90 C31 84 16 70 16 50 V24 Z"/><path d="M35 51 L46 62 L66 40"/>','FENLINE','SAFETY CONSULTING','#1F6F78'),
+  c1: SVGLOGO('<path d="M12 58 L50 22 L88 58"/><path d="M26 50 V84 H74 V50"/><path d="M44 84 V66 H56 V84"/>','BRACKMOOR','ROOFING','#9A3B1F'),
+  c2: SVGLOGO('<path d="M22 14 V88 M50 14 V88 M78 14 V88 M12 34 H88 M12 66 H88"/><path d="M22 34 L50 66 L78 34"/>','CALDER FEN','SCAFFOLDING','#2F5D50'),
+  c3: SVGLOGO('<circle cx="50" cy="51" r="38"/><path d="M56 22 L36 54 H52 L44 80 L66 46 H50 Z" fill="#4B3C8C"/>','WRENFIELD','ELECTRICAL','#4B3C8C')
+};
+const logoImg = (src,cls,alt) => src?`<img class="${cls}" src="${esc(src)}" alt="${esc(alt||'Logo')}">`:'';
+function readLogo(file){ return new Promise((ok,no)=>{
+  if(!file) return no(new Error('No file')); if(!/^image\//.test(file.type)) return no(new Error('Choose an image file (PNG, JPG or SVG).'));
+  const fr=new FileReader(); fr.onerror=()=>no(new Error('Couldn’t read that file.'));
+  fr.onload=()=>{ const url=fr.result;
+    if(file.type==='image/svg+xml'){ return url.length<60000?ok(url):no(new Error('That SVG is too large. Use a simpler file or a PNG.')); }
+    const im=new Image(); im.onload=()=>{ const max=520, sc=Math.min(1,max/im.width,180/im.height); const w=Math.max(1,Math.round(im.width*sc)), h=Math.max(1,Math.round(im.height*sc));
+      const cv=document.createElement('canvas'); cv.width=w; cv.height=h; const cx=cv.getContext('2d'); cx.drawImage(im,0,0,w,h);
+      let out=cv.toDataURL('image/png'); if(out.length>60000){ const c2=document.createElement('canvas'); c2.width=w; c2.height=h; const x2=c2.getContext('2d'); x2.fillStyle='#fff'; x2.fillRect(0,0,w,h); x2.drawImage(im,0,0,w,h); out=c2.toDataURL('image/jpeg',.85); }
+      out.length<90000?ok(out):no(new Error('That image is too large. Try a smaller logo file.')); };
+    im.onerror=()=>no(new Error('Couldn’t open that image.')); im.src=url; };
+  fr.readAsDataURL(file); }); }
+const logoField = (label,cur,hint) => `<div class="f logo-f"><span>${label}</span><div class="logo-pick"><div class="logo-prev">${cur?`<img src="${esc(cur)}" alt="">`:'<span class="hint">No logo</span>'}</div><input type="hidden" name="logo" value="${esc(cur||'')}"><label class="btn sm">Upload logo<input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" data-logo hidden></label>${cur?'<button class="btn ghost sm" type="button" data-logo-clear>Remove</button>':''}</div><small class="hint">${hint}</small></div>`;
+document.addEventListener('change',async e=>{ const inp=e.target; if(!inp.matches('input[data-logo]')||!inp.files[0]) return; const box=inp.closest('.logo-f');
+  try{ const url=await readLogo(inp.files[0]); box.querySelector('input[name=logo]').value=url; box.querySelector('.logo-prev').innerHTML=`<img src="${esc(url)}" alt="">`; toast('Logo ready: press Save to keep it'); }catch(err){ info('Logo not added',err.message); } inp.value=''; });
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-logo-clear]'); if(!b) return; const box=b.closest('.logo-f'); box.querySelector('input[name=logo]').value=''; box.querySelector('.logo-prev').innerHTML='<span class="hint">No logo</span>'; b.remove(); });
+
 /* ================= Risk scoring ================= */
 const band = (l,s) => { const n=l*s; return n>=12?'H':n>=5?'M':'L'; };
 const BANDN = {L:'Low', M:'Medium', H:'High'};
@@ -660,7 +705,7 @@ let S=null;
 const ui={view:'dash', ws:'all', f:{q:'',type:'',status:''}, wiz:null, docId:null, readySel:null, drawer:null, crewAll:false};
 let MODAL_OK=null;
 
-function save(){ if(DEMO) return; try{ localStorage.setItem(STORE, JSON.stringify(S)); }catch(e){} }
+function save(){ if(DEMO) return; if(CLOUD){ cloudSave(); return; } try{ localStorage.setItem(STORE, JSON.stringify(S)); }catch(e){} }
 /* PRESET: a customer's onboarding data, injected by import_onboarding.py. null = use sample data. */
 const PRESET = null;
 function normalize(o){
@@ -701,11 +746,11 @@ function log(msg){ S.log.unshift({t:new Date().toISOString(), msg}); if(S.log.le
 /* ================= Sample data ================= */
 function seed(){
   const D=n=>addDays(TODAY,n);
-  const st={v:1, settings:{licensee:CFG.licensee, preparer:CFG.preparer}, clients:[], crew:[], assets:[], rams:[], log:[]};
+  const st={v:1, settings:{licensee:CFG.licensee, preparer:CFG.preparer, logo:SAMPLE_LOGOS.consult}, clients:[], crew:[], assets:[], rams:[], log:[]};
   st.clients=[
-    {id:'c1', name:'Brackmoor Roofing Ltd', coNo:'Sample client', colour:'#9A3B1F', initials:'BR', address:'Soham, Cambridgeshire', contact:'Dan Brackley', phone:'07700 900112', email:'office@brackmoor.example', hospital:'Addenbrooke’s Hospital A&E, Hills Road, Cambridge CB2 0QQ', assembly:'Site entrance gate', ppe:['Soft-soled safety footwear on roofs']},
-    {id:'c2', name:'Calder Fen Scaffolding Ltd', coNo:'Sample client', colour:'#2F5D50', initials:'CF', address:'March, Cambridgeshire', contact:'Priya Calder', phone:'07700 900245', email:'jobs@calderfen.example', hospital:'Peterborough City Hospital A&E, Bretton Gate, Peterborough PE3 9GZ', assembly:'Compound gate', ppe:['Harness and lanyard per SG4']},
-    {id:'c3', name:'Wrenfield Electrical Ltd', coNo:'Sample client', colour:'#4B3C8C', initials:'WE', address:'Newmarket, Suffolk', contact:'Tom Wrenfield', phone:'07700 900378', email:'admin@wrenfield.example', hospital:'West Suffolk Hospital A&E, Hardwick Lane, Bury St Edmunds IP33 2QZ', assembly:'Main car park', ppe:[]}
+    {id:'c1', logo:SAMPLE_LOGOS.c1, name:'Brackmoor Roofing Ltd', coNo:'Sample client', colour:'#9A3B1F', initials:'BR', address:'Soham, Cambridgeshire', contact:'Dan Brackley', phone:'07700 900112', email:'office@brackmoor.example', hospital:'Addenbrooke’s Hospital A&E, Hills Road, Cambridge CB2 0QQ', assembly:'Site entrance gate', ppe:['Soft-soled safety footwear on roofs']},
+    {id:'c2', logo:SAMPLE_LOGOS.c2, name:'Calder Fen Scaffolding Ltd', coNo:'Sample client', colour:'#2F5D50', initials:'CF', address:'March, Cambridgeshire', contact:'Priya Calder', phone:'07700 900245', email:'jobs@calderfen.example', hospital:'Peterborough City Hospital A&E, Bretton Gate, Peterborough PE3 9GZ', assembly:'Compound gate', ppe:['Harness and lanyard per SG4']},
+    {id:'c3', logo:SAMPLE_LOGOS.c3, name:'Wrenfield Electrical Ltd', coNo:'Sample client', colour:'#4B3C8C', initials:'WE', address:'Newmarket, Suffolk', contact:'Tom Wrenfield', phone:'07700 900378', email:'admin@wrenfield.example', hospital:'West Suffolk Hospital A&E, Hardwick Lane, Bury St Edmunds IP33 2QZ', assembly:'Main car park', ppe:[]}
   ];
   const P=(id,cl,name,role,certs)=>({id,client:cl,name,role,certs});
   st.crew=[
@@ -915,18 +960,19 @@ const NAV = FULL ? [['dash','Overview'],['new','New RAMS'],['rams','RAMS registe
   : [['dash','Overview'],['rams','Jobs','rams'],['ready','Readiness check'],'-',['kit','Kit & vehicles','kit'],['crew','Crew & competence','crew'],'-',['log','Activity log'],['settings','Settings & licence']];
 function renderShell(){
   const c=counts();
-  $('#logo').textContent=PRODUCT.logo; $('#pname').textContent=PRODUCT.name; document.title=PRODUCT.name;
+  if(S.settings.logo){ $('#logo').innerHTML=logoImg(S.settings.logo,'sblogo',S.settings.licensee); $('#logo').classList.add('img'); } else { $('#logo').textContent=PRODUCT.logo; $('#logo').classList.remove('img'); } $('#pname').textContent=PRODUCT.name; document.title=PRODUCT.name;
   $('.ws').style.display=READYONLY?'none':'';
   const dark=curTheme()==='dark';
   $('#nav').innerHTML=NAV.map(n=>n==='-'?'<div class="sep"></div>':`<button data-act="go" data-arg="${n[0]}" class="${(ui.view===n[0]||(n[0]==='new'&&ui.view==='wizard')||(n[0]==='rams'&&ui.view==='doc'))?'active':''}">${n[1]}${n[2]&&c[n[2]]?`<span class="count">${c[n[2]]}</span>`:''}</button>`).join('')+`<div class="sep"></div><button class="theme" data-act="theme" aria-label="Switch to ${dark?'light':'dark'} mode">${dark?'Light mode':'Dark mode'}${dark?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>'}</button>`;
   $('#ws').innerHTML=opt('all','All clients',ui.ws==='all')+S.clients.map(x=>opt(x.id,x.name,ui.ws===x.id)).join('');
   $('#licensee').textContent=S.settings.licensee;
-  $('#sidefoot').innerHTML=`Licensed to <b>${esc(S.settings.licensee)}</b><br>Licence <span class="mono">${esc(CFG.licence)}</span><br>${PRESET?'':'Sample data, fictional '+(READYONLY?'company':'clients')+'<br>'}&copy; ${esc(CFG.vendor)} 2026 &middot; <a href="${CFG.vendorSite}" target="_blank" rel="noopener">emilendres.com</a>`;
+  $('#sidefoot').innerHTML=CLOUD?`Licensed to <b>${esc(S.settings.licensee)}</b><br>${esc(cloud.user?.email||'')}<br><span id="cst">${cloudStatusText()}</span><br><a href="#" data-act="signOut">Sign out</a> &middot; &copy; ${esc(CFG.vendor)} 2026`:`Licensed to <b>${esc(S.settings.licensee)}</b><br>Licence <span class="mono">${esc(CFG.licence)}</span><br>${PRESET?'':'Sample data, fictional '+(READYONLY?'company':'clients')+'<br>'}&copy; ${esc(CFG.vendor)} 2026 &middot; <a href="${CFG.vendorSite}" target="_blank" rel="noopener">emilendres.com</a>`;
 }
 function render(keepScroll){
   renderShell();
   const v=VIEWS[ui.view]||VIEWS.dash;
-  $('#main').innerHTML=(DEMO?`<div class="demo-bar"><b>Live demo</b> with sample data. Nothing is saved: reload to reset. Want it for your business? <a href="mailto:emil@emilendres.com?subject=${encodeURIComponent(PRODUCT.name+' demo')}">emil@emilendres.com</a></div>`:'')+v();
+  $('#main').innerHTML=(DEMO?`<div class="demo-bar"><b>Live demo</b> with sample data. Nothing is saved: reload to reset. Want it for your business? <a href="mailto:emil@emilendres.com?subject=${encodeURIComponent(PRODUCT.name+' demo')}">emil@emilendres.com</a></div>`:'')+(CLOUD?'<div id="cbanner"></div>':'')+v();
+  if(CLOUD) banner();
   if(!keepScroll) window.scrollTo(0,0);
 }
 const head=(t,p,right='')=>`<div class="top"><div><h1>${t}</h1>${p?`<p>${p}</p>`:''}</div><div class="right">${right}<span class="date">${fmt(TODAY)}</span></div></div>`;
@@ -1245,7 +1291,7 @@ VIEWS.doc=()=>{
   </div>
   <article class="doc" style="--cc:${esc(c.colour||'#1B2230')}">
     ${r.status!=='Approved'&&r.status!=='Closed'?`<div class="wm">${r.status==='Superseded'?'SUPERSEDED':'DRAFT'}</div>`:''}
-    <div class="lh"><div class="mark">${esc(c.initials||'?')}</div><div class="co">${esc(c.name)}<small>${esc(c.address)}${c.phone?' · '+esc(c.phone):''}${c.email?' · '+esc(c.email):''}</small></div>
+    <div class="lh">${c.logo?`<div class="lhlogo">${logoImg(c.logo,"",c.name)}</div>`:`<div class="mark">${esc(c.initials||'?')}</div>`}<div class="co">${esc(c.name)}<small>${esc(c.address)}${c.phone?' · '+esc(c.phone):''}${c.email?' · '+esc(c.email):''}</small></div>
       <div class="ttl"><b>Risk assessment &amp; method statement</b><span class="mono">${esc(r.ref)} · Rev ${r.rev}</span><br><span class="stamp ${esc(r.status.split(' ')[0])}">${esc(r.status)}</span></div></div>
     <h4>1. Job details</h4>
     <div class="facts2"><div><span>Site / job</span>${esc(r.site)}</div><div><span>Address</span>${esc(r.address)||'—'}</div><div><span>Principal contractor</span>${esc(r.pc)||'—'}</div><div><span>Site contact</span>${esc(r.contact)||'—'}${r.contactPhone?' · '+esc(r.contactPhone):''}</div><div><span>Dates</span>${fmt(r.start)} to ${fmt(jobEnd(r))} (${r.days} day${r.days>1?'s':''})</div><div><span>Prepared by</span>${esc(r.preparedBy)} for ${esc(S.settings.licensee)}</div><div><span>Approved by</span>${r.approvedOn?esc(r.approver)+' on '+fmt(r.approvedOn):'Not yet approved'}</div><div><span>Activities</span>${r.tasks.map(k=>esc(TASKS[k]?.l)).join(', ')}</div></div>
@@ -1275,7 +1321,7 @@ VIEWS.doc=()=>{
     <table><thead><tr><th>Name</th><th>Signature</th><th>Date / time</th></tr></thead><tbody>${(people.length?people:Array(RAMSONLY?8:3).fill({})).map(p=>`<tr><td>${esc(p.name||'')}&nbsp;</td><td>${p.id&&r.signoff?.[p.id]?'Signed electronically':''}</td><td class="mono">${p.id&&r.signoff?.[p.id]?fmtT(r.signoff[p.id]):''}</td></tr>`).join('')}</tbody></table>
     <h4>10. Revision history</h4>
     <table><thead><tr><th>Rev</th><th>Status</th><th>Note</th><th>Date</th></tr></thead><tbody>${revs.slice().reverse().map(x=>`<tr><td class="mono">${x.rev}</td><td>${esc(x.status)}</td><td>${esc(x.note)}</td><td class="mono">${x.approvedOn?fmt(x.approvedOn):x.updated?fmt(x.updated.slice(0,10)):'—'}</td></tr>`).join('')}</tbody></table>
-    <div class="foot"><span>Prepared by ${esc(S.settings.licensee)} for ${esc(c.name)}. Built from a template hazard library and reviewed for this site by the competent person named above.</span><span>${esc(PRODUCT.name)} · ${esc(r.ref)} Rev ${r.rev}</span></div>
+    <div class="foot">${S.settings.logo?`<div class="cslogo">${logoImg(S.settings.logo,"",S.settings.licensee)}</div>`:""}<span>Prepared by ${esc(S.settings.licensee)} for ${esc(c.name)}. Built from a template hazard library and reviewed for this site by the competent person named above.</span><span>${esc(PRODUCT.name)} · ${esc(r.ref)} Rev ${r.rev}</span></div>
   </article>`;
 };
 
@@ -1312,7 +1358,7 @@ VIEWS.ready=()=>{
 
 /* ---------- Clients ---------- */
 VIEWS.clients=()=>head('Clients','Each client is a workspace with its own letterhead, contacts and emergency details'+(RAMSONLY?'.':', plus their crew and kit.'),`<button class="btn primary" data-act="editClient" data-arg="">Add client</button>`)+
-  `<div class="cards">${S.clients.map(c=>{ const L=latest().filter(r=>r.client===c.id); const live=L.filter(r=>r.status==='Approved'&&jobEnd(r)>=TODAY).length; return `<button class="ccard" style="--cc:${esc(c.colour)}" data-act="editClient" data-arg="${c.id}"><div class="hd"><div class="mark">${esc(c.initials)}</div><div><b>${esc(c.name)}</b><br><span class="hint">${esc(c.address)}</span></div></div><div class="meta">${esc(c.contact)}${c.phone?' · '+esc(c.phone):''}</div><div class="stats"><div><b>${live}</b><span>live RAMS</span></div>${RAMSONLY?`<div><b>${L.length}</b><span>RAMS in total</span></div><div><b>${L.filter(r=>r.status==='Draft'||r.status==='In review').length}</b><span>awaiting approval</span></div>`:`<div><b>${S.crew.filter(p=>p.client===c.id).length}</b><span>crew</span></div><div><b>${S.assets.filter(a=>a.client===c.id).length}</b><span>kit items</span></div>`}</div></button>`; }).join('')}</div>`;
+  `<div class="cards">${S.clients.map(c=>{ const L=latest().filter(r=>r.client===c.id); const live=L.filter(r=>r.status==='Approved'&&jobEnd(r)>=TODAY).length; return `<button class="ccard" style="--cc:${esc(c.colour)}" data-act="editClient" data-arg="${c.id}"><div class="hd">${c.logo?`<div class="lmark">${logoImg(c.logo,"",c.name)}</div>`:`<div class="mark">${esc(c.initials)}</div>`}<div><b>${esc(c.name)}</b><br><span class="hint">${esc(c.address)}</span></div></div><div class="meta">${esc(c.contact)}${c.phone?' · '+esc(c.phone):''}</div><div class="stats"><div><b>${live}</b><span>live RAMS</span></div>${RAMSONLY?`<div><b>${L.length}</b><span>RAMS in total</span></div><div><b>${L.filter(r=>r.status==='Draft'||r.status==='In review').length}</b><span>awaiting approval</span></div>`:`<div><b>${S.crew.filter(p=>p.client===c.id).length}</b><span>crew</span></div><div><b>${S.assets.filter(a=>a.client===c.id).length}</b><span>kit items</span></div>`}</div></button>`; }).join('')}</div>`;
 function drawerClient(id){
   const c=id?client(id):{id:'',name:'',coNo:'',colour:'#1F4E8C',initials:'',address:'',contact:'',phone:'',email:'',hospital:'',assembly:'',ppe:[]};
   const linked=id&&(S.rams.some(r=>r.client===id)||S.crew.some(p=>p.client===id)||S.assets.some(a=>a.client===id));
@@ -1320,6 +1366,7 @@ function drawerClient(id){
     <div class="fields" style="grid-template-columns:1fr">
     ${fld('Company name',`<input name="name" value="${esc(c.name)}">`,'',true)}
     ${fld('Company number',`<input name="coNo" value="${esc(c.coNo)}">`)}
+    ${logoField('Client logo',c.logo,'Shown on this client’s letterhead. Without a logo, the initials and colour are used.')}
     <div class="fields">${fld('Letterhead colour',`<input type="color" name="colour" value="${esc(c.colour)}">`)}${fld('Initials',`<input name="initials" maxlength="3" value="${esc(c.initials)}">`)}</div>
     ${fld('Address',`<input name="address" value="${esc(c.address)}">`)}
     <div class="fields">${fld('Main contact',`<input name="contact" value="${esc(c.contact)}">`)}${fld('Phone',`<input name="phone" value="${esc(c.phone)}">`)}</div>
@@ -1391,10 +1438,10 @@ VIEWS.settings=()=>head('Settings & licence')+`<div class="grid g-2e">
   <div class="panel"><h2>${READYONLY?'Your company':'Your consultancy'}</h2><div class="fields" style="grid-template-columns:1fr" id="sform">
     ${fld(READYONLY?'Company name':'Consultancy name (shown on every RAMS)',`<input name="licensee" value="${esc(S.settings.licensee)}">`)}
     ${READYONLY?`<input type="hidden" name="preparer" value="${esc(S.settings.preparer)}">`:fld('Default “prepared by”',`<input name="preparer" value="${esc(S.settings.preparer)}">`)}
-  </div><div class="actions" style="margin-top:14px"><button class="btn primary" data-act="saveSettings">Save</button></div></div>
-  <div class="panel"><h2>Licence</h2><dl class="kv"><dt>Licensed to</dt><dd>${esc(S.settings.licensee)}</dd><dt>Licence key</dt><dd class="mono">${esc(CFG.licence)}</dd><dt>Plan</dt><dd>${esc(CFG.plan)}</dd><dt>Status</dt><dd><span class="chip s">${DEMO?'Public demo':'Active (demo)'}</span></dd><dt>Supplier</dt><dd>${esc(CFG.vendor)} · <a href="${CFG.vendorSite}" target="_blank" rel="noopener">emilendres.com</a></dd></dl>
-  <p class="hint">Demo build: online licence checks are switched off and all data stays in this browser.</p></div>
-  <div class="panel"><h2>Your data</h2><p class="hint" style="margin-top:0">Data is saved in this browser. Back it up as a file of text you can paste back later.</p>
+  ${logoField(READYONLY?'Company logo':'Consultancy logo',S.settings.logo,'Shown in the sidebar and as “Prepared by” on every '+(READYONLY?'report':'RAMS')+'. PNG, JPG or SVG; we resize it for you.')}</div><div class="actions" style="margin-top:14px"><button class="btn primary" data-act="saveSettings">Save</button></div></div>
+  ${CLOUD?cloudLicencePanel():`<div class="panel"><h2>Licence</h2><dl class="kv"><dt>Licensed to</dt><dd>${esc(S.settings.licensee)}</dd><dt>Licence key</dt><dd class="mono">${esc(CFG.licence)}</dd><dt>Plan</dt><dd>${esc(CFG.plan)}</dd><dt>Status</dt><dd><span class="chip s">${DEMO?'Public demo':'Active (demo)'}</span></dd><dt>Supplier</dt><dd>${esc(CFG.vendor)} · <a href="${CFG.vendorSite}" target="_blank" rel="noopener">emilendres.com</a></dd></dl>
+  <p class="hint">Demo build: online licence checks are switched off and all data stays in this browser.</p></div>`}
+  <div class="panel"><h2>Your data</h2><p class="hint" style="margin-top:0">${CLOUD?'Your data is saved to your account in our UK cloud database (London) and is only visible to you. You can also keep your own copy as a file of text you can paste back later.':'Data is saved in this browser. Back it up as a file of text you can paste back later.'}</p>
   ${DEMO?'<p class="hint">Backup and restore are switched off in the public demo.</p>':''}<div class="actions" ${DEMO?'hidden':''}><button class="btn" data-act="backup">Back up data</button><button class="btn" data-act="restore">Restore from backup</button><button class="btn danger" data-act="reset">${PRESET?'Reset to starting data':'Reset to sample data'}</button></div></div>
 </div>`;
 
@@ -1484,7 +1531,7 @@ const ACT={
   exportRams(){ if(READYONLY) return showText('Jobs (CSV)',csv([['Job','Site','Address','Start','Days','RAMS ref','RAMS status','Crew','Kit','Readiness'],...latest().map(r=>[r.ref,r.site,r.address,r.start,r.days,r.ramsRef,stLabel(r.status),r.crew.map(person).filter(Boolean).map(p=>p.name).join('; '),r.kit.map(asset).filter(Boolean).map(a=>a.serial).join('; '),r.status==='Closed'?'':VERD[assess(r).verdict].t])]),'jobs.csv'); showText('RAMS register (CSV)',csv([['Ref','Rev','Client','Site','Address','Start','Days','Status','Highest residual','Readiness','Approved by','Approved on'],...latest().filter(r=>inWs(r.client)).map(r=>[r.ref,r.rev,client(r.client)?.name,r.site,r.address,r.start,r.days,r.status,BANDN[highestResidual(r)]||'',r.status==='Closed'?'':VERD[assess(r).verdict].t,r.approver,r.approvedOn])]),'rams-register.csv'); },
   exportKit(){ showText('Kit & vehicles (CSV)',csv([['ID','Item','Type','Client','Status','Inspection','Last','Next due','Note'],...S.assets.filter(a=>inWs(a.client)).map(a=>[a.serial,a.name,ASSET_TYPES[a.type].l,client(a.client)?.name,ASTATUS[a.status].l,ASSET_TYPES[a.type].insp,a.last,a.next,a.note])]),'kit-register.csv'); },
   exportCrew(){ showText('Crew & competence (CSV)',csv([['Name','Role','Client',...Object.values(CERTS).map(c=>c.l)],...S.crew.filter(p=>inWs(p.client)).map(p=>[p.name,p.role,client(p.client)?.name,...Object.keys(CERTS).map(k=>p.certs[k]||'')])]),'crew-competence.csv'); },
-  saveSettings(){ const v=formVals($('#sform')); S.settings.licensee=v.licensee.trim()||CFG.licensee; S.settings.preparer=v.preparer.trim(); log('Settings updated'); save(); render(true); toast('Saved'); },
+  saveSettings(){ const v=formVals($('#sform')); S.settings.licensee=v.licensee.trim()||CFG.licensee; S.settings.preparer=v.preparer.trim(); S.settings.logo=v.logo||''; log('Settings updated'); save(); render(true); toast('Saved'); },
   backup(){ showText('Backup',JSON.stringify(S),'rams-readiness-backup.json'); },
   restore(){ ask('Restore from backup','Paste the backup text. This replaces everything in this browser.','Restore',true,v=>{ try{ const o=JSON.parse(v.data); if(!o||o.v!==1||!Array.isArray(o.rams)) throw 0; S=normalize(o); save(); ui.view='dash'; render(); toast('Restored'); }catch(e){ info('That backup didn’t load','Check you pasted the whole backup text.'); } },`<textarea name="data" class="copy" placeholder="Paste backup here"></textarea>`); },
   reset(){ ask(PRESET?'Reset to starting data?':'Reset to sample data?',PRESET?'Everything entered since set-up will be replaced with the data you started with.':'Everything you’ve entered in this browser will be replaced with the sample clients.','Reset',true,()=>{ S=PRESET?normalize(JSON.parse(JSON.stringify(PRESET))):seed(); save(); ui.ws='all'; ui.view='dash'; render(); toast('Data reset'); }); }
@@ -1518,8 +1565,92 @@ document.addEventListener('change',e=>{
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if($('#modal').classList.contains('open')) closeModal(); else closeDrawer(); } });
 function refreshTable(){ const el=$('#tbl'); if(!el) return; el.innerHTML= ui.view==='rams'?(READYONLY?jobsTable():ramsTable()): ui.view==='kit'?kitTable(): ui.view==='crew'?crewTable():''; }
 
+
+/* ================= Cloud: accounts, licence and saving (hosted app only) ================= */
+const cloud = { user:null, ent:null, active:false, readOnly:false, st:'', timer:null, retry:null, warned:false, db:null, auth:null, fv:null };
+const PRODUCTS_OK = { full:['full'], rams:['rams','full'], ready:['ready','full'] };
+function loadScript(src){ return new Promise((ok,no)=>{ const el=document.createElement('script'); el.src=src; el.onload=ok; el.onerror=()=>no(new Error('Could not load '+src)); document.head.appendChild(el); }); }
+function gate(html){ let g=$('#gate'); if(!g){ g=document.createElement('div'); g.id='gate'; document.body.appendChild(g); } g.innerHTML=`<img class="gbig" src="../logo.png" alt="Endres Analytics"><div class="gbox"><div class="glogo">${esc(PRODUCT.logo)}</div><div class="gname">${esc(PRODUCT.name)}</div>${html}</div>`; g.style.display='flex'; const f=g.querySelector('input'); f&&f.focus(); }
+function ungate(){ const g=$('#gate'); if(g) g.style.display='none'; }
+const gmsg = (m,bad) => m?`<p class="gmsg${bad?' bad':''}">${esc(m)}</p>`:'';
+function loginForm(msg,bad){ gate(`<h1>Sign in</h1><p class="gsub">Use the email and password from your welcome email.</p>${gmsg(msg,bad)}
+  <form id="gform"><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+  <button class="btn primary" type="submit">Sign in</button></form><p class="glink"><a href="#" data-g="reset">Forgotten your password?</a></p><p class="gfoot">Need access? <a href="mailto:emil@emilendres.com">emil@emilendres.com</a></p>`); }
+function friendly(e){ const c=e&&e.code||''; return ({'auth/invalid-credential':'That email and password don’t match. Check them and try again.','auth/wrong-password':'That email and password don’t match.','auth/user-not-found':'That email and password don’t match.','auth/invalid-email':'Check the email address.','auth/too-many-requests':'Too many attempts. Wait a few minutes, or reset your password.','auth/network-request-failed':'Can’t reach the server. Check your internet connection.','auth/user-disabled':'This account has been switched off. Contact emil@emilendres.com.'})[c]||('Something went wrong'+(c?' ('+c+')':'')+'. Try again.'); }
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='gform') return; e.preventDefault();
+  const f=new FormData(e.target), b=e.target.querySelector('button'); b.disabled=true; b.textContent='Signing in…';
+  try{ await cloud.auth.signInWithEmailAndPassword(String(f.get('email')).trim(), String(f.get('password'))); }
+  catch(err){ loginForm(friendly(err),true); }
+});
+document.addEventListener('click',async e=>{
+  const a=e.target.closest('[data-g]'); if(!a) return; e.preventDefault(); const g=a.dataset.g;
+  if(g==='reset'){ gate(`<h1>Reset your password</h1><p class="gsub">We’ll email you a link to set a new password.</p><form id="rform"><label>Email<input name="email" type="email" required></label><button class="btn primary" type="submit">Send reset link</button></form><p class="glink"><a href="#" data-g="login">Back to sign in</a></p>`);
+    $('#rform').onsubmit=async ev=>{ ev.preventDefault(); const em=new FormData(ev.target).get('email'); try{ await cloud.auth.sendPasswordResetEmail(String(em).trim()); }catch(err){} loginForm('If that email has an account, a reset link is on its way. Check your inbox and spam folder.'); }; }
+  if(g==='login') loginForm();
+  if(g==='out') await cloud.auth.signOut();
+  if(g==='sample'){ startWith(PRESET?normalize(JSON.parse(JSON.stringify(PRESET))):seed()); }
+  if(g==='file'){ const inp=$('#setupfile'); inp&&inp.click(); }
+});
+document.addEventListener('change',e=>{
+  if(e.target.id!=='setupfile'||!e.target.files[0]) return;
+  const r=new FileReader(); r.onload=()=>{ try{ const o=JSON.parse(r.result); if(!o||o.v!==1||!Array.isArray(o.rams)) throw 0; startWith(normalize(o)); }catch(err){ firstRun('That file isn’t a setup file from Endres Analytics. Check you chose the right one.'); } }; r.readAsText(e.target.files[0]);
+});
+function entActive(d){ if(!d) return false; const st=String(d.status||'').toLowerCase(); const exp=d.expiresAt&&d.expiresAt.toDate?d.expiresAt.toDate():null; return ['trialing','active'].includes(st)&&(!exp||exp>new Date()); }
+function entExpiry(){ const d=cloud.ent; return d&&d.expiresAt&&d.expiresAt.toDate?d.expiresAt.toDate():null; }
+function stateRef(){ return cloud.db.collection('users').doc(cloud.user.uid).collection('appData').doc('state-'+(MODE==='ready'?'ready':'main')); }
+async function readEnt(){ const doc=await cloud.db.collection('entitlements').doc(cloud.user.uid).get(); cloud.ent=doc.exists?doc.data():null; cloud.active=entActive(cloud.ent); cloud.readOnly=!cloud.active; return doc.exists; }
+async function afterSignIn(user){
+  cloud.user=user; gate(`<p class="gsub">Loading your workspace…</p>`);
+  try{
+    const has=await readEnt();
+    if(!has) return gate(`<h1>No licence on this account yet</h1><p class="gsub">You’re signed in as ${esc(user.email)}, but this account hasn’t been switched on. Contact <a href="mailto:emil@emilendres.com">emil@emilendres.com</a>.</p><p class="glink"><a href="#" data-g="out">Sign out</a></p>`);
+    const prod=String(cloud.ent.product||'rams').toLowerCase();
+    if(!(PRODUCTS_OK[MODE]||[]).includes(prod)){ const to={full:'../full/',rams:'../rams/',ready:'../ready/'}[prod]; return gate(`<h1>Wrong app for this licence</h1><p class="gsub">Your licence is for ${esc({full:'RAMS & Readiness',rams:'RAMS Builder',ready:'Kit & Crew Readiness'}[prod]||prod)}.</p>${to?`<p><a class="btn primary" href="${to}">Open it</a></p>`:''}<p class="glink"><a href="#" data-g="out">Sign out</a></p>`); }
+    const doc=await stateRef().get();
+    if(doc.exists){ const o=JSON.parse(doc.data().json||'{}'); S=normalize(o); return enterApp(); }
+    if(!cloud.active) return gate(`<h1>Your licence has ended</h1><p class="gsub">Contact <a href="mailto:emil@emilendres.com">emil@emilendres.com</a> to continue.</p><p class="glink"><a href="#" data-g="out">Sign out</a></p>`);
+    firstRun();
+  }catch(err){ gate(`<h1>Couldn’t load your workspace</h1>${gmsg(friendly(err),true)}<p><a class="btn primary" href="">Try again</a></p><p class="glink"><a href="#" data-g="out">Sign out</a></p>`); }
+}
+function firstRun(msg){ gate(`<h1>Set up your workspace</h1><p class="gsub">Start from the setup file Emil sent you, with your consultancy, clients and wording, or start with ${PRESET?'your prepared starting data':'sample data you can replace'}.</p>${gmsg(msg,true)}
+  <input type="file" id="setupfile" accept=".json,application/json,text/plain" hidden><p><button class="btn primary" data-g="file" type="button">Load my setup file</button></p><p><button class="btn" data-g="sample" type="button">${PRESET?'Use my prepared starting data':'Start with sample data'}</button></p><p class="glink"><a href="#" data-g="out">Sign out</a></p>`); }
+async function startWith(o){ S=o; enterApp(); await pushNow(); toast('Workspace saved to your account'); }
+function enterApp(){ ungate(); try{ localStorage.setItem(STORE+'.'+cloud.user.uid, JSON.stringify(S)); }catch(e){} cloud.st=cloud.readOnly?'ro':'saved'; render(); }
+function banner(){ let b=$('#cbanner'); const exp=entExpiry(); let html='';
+  if(cloud.readOnly) html=`Your ${String(cloud.ent?.status||'')==='trialing'?'trial':'licence'} has ended, so changes can’t be saved. You can still view, print and export your work. Contact <a href="mailto:emil@emilendres.com">emil@emilendres.com</a> to continue.`;
+  else if(exp&&String(cloud.ent?.status)==='trialing'){ const days=Math.ceil((exp-new Date())/864e5); if(days<=10) html=`Your free trial ends on ${fmt(exp.toISOString().slice(0,10))} (${days} day${days===1?'':'s'} left). Contact <a href="mailto:emil@emilendres.com">emil@emilendres.com</a> to keep going.`; }
+  if(!b) return; b.innerHTML=html; b.style.display=html?'block':'none'; }
+function cloudStatusText(){ return ({saved:'Saved to cloud',saving:'Saving…',error:'<b style="color:#F0A39C">Not saved: retrying</b>',ro:'Read only',big:'<b style="color:#F0C27A">Workspace nearly full</b>'})[cloud.st]||''; }
+function paintStatus(){ const el=$('#cst'); if(el) el.innerHTML=cloudStatusText(); }
+function cloudSave(){ if(!cloud.user||!S) return; try{ localStorage.setItem(STORE+'.'+cloud.user.uid, JSON.stringify(S)); }catch(e){}
+  if(cloud.readOnly){ setTimeout(()=>toast('Not saved: your licence isn’t active. Contact emil@emilendres.com'),60); cloud.st='ro'; paintStatus(); return; }
+  cloud.st='saving'; paintStatus(); clearTimeout(cloud.timer); cloud.timer=setTimeout(pushNow,1200); }
+async function pushNow(){ clearTimeout(cloud.timer); cloud.timer=null; if(!cloud.user||cloud.readOnly) return;
+  const json=JSON.stringify(S);
+  try{ await stateRef().set({json, bytes:json.length, app:MODE, v:1, updatedAt:cloud.fv.serverTimestamp()}); cloud.st=json.length>850000?'big':'saved'; paintStatus(); }
+  catch(err){ if(err&&err.code==='permission-denied'){ await readEnt().catch(()=>{}); if(cloud.readOnly){ cloud.st='ro'; banner(); render(true); return; } }
+    cloud.st='error'; paintStatus(); clearTimeout(cloud.retry); cloud.retry=setTimeout(pushNow,15000); }
+}
+window.addEventListener('beforeunload',e=>{ if(CLOUD&&(cloud.timer||cloud.st==='saving'||cloud.st==='error')){ e.preventDefault(); e.returnValue=''; } });
+function cloudLicencePanel(){ const exp=entExpiry(); const st=String(cloud.ent?.status||''); const chip=cloud.readOnly?'<span class="chip u">Ended</span>':st==='trialing'?'<span class="chip d">Free trial</span>':'<span class="chip s">Active</span>';
+  return `<div class="panel"><h2>Licence</h2><dl class="kv"><dt>Licensed to</dt><dd>${esc(S.settings.licensee)}</dd><dt>Account</dt><dd>${esc(cloud.user?.email||'')}</dd><dt>Plan</dt><dd>${esc(cloud.ent?.plan||CFG.plan)}</dd><dt>Status</dt><dd>${chip}${exp?' until '+fmt(exp.toISOString().slice(0,10)):''}</dd><dt>Supplier</dt><dd>Endres Analytics · <a href="mailto:emil@emilendres.com">emil@emilendres.com</a></dd></dl>
+  <div class="actions" style="margin-top:14px"><button class="btn" data-act="signOut">Sign out</button></div></div>`; }
+ACT.signOut=async()=>{ if(cloud.timer) await pushNow(); await cloud.auth.signOut(); };
+async function cloudBoot(){
+  gate(`<p class="gsub">Starting…</p>`);
+  try{
+    const base='https://www.gstatic.com/firebasejs/12.16.0/';
+    await loadScript(base+'firebase-app-compat.js'); await loadScript(base+'firebase-auth-compat.js'); await loadScript(base+'firebase-firestore-compat.js');
+    const app=firebase.apps.length?firebase.app():firebase.initializeApp(CLOUD);
+    cloud.auth=app.auth(); cloud.db=app.firestore(); cloud.fv=firebase.firestore.FieldValue;
+    await cloud.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+    cloud.auth.onAuthStateChanged(u=>{ if(u) afterSignIn(u); else { cloud.user=null; S=null; $('#main')&&($('#main').innerHTML=''); loginForm(); } });
+  }catch(err){ gate(`<h1>Can’t start</h1><p class="gsub">The sign-in service couldn’t be reached. Check your internet connection, then reload.</p><p><a class="btn primary" href="">Reload</a></p>`); }
+}
+
 /* ================= Boot ================= */
-S=load(); save(); render();
+if(CLOUD) cloudBoot(); else { S=load(); save(); render(); }
 </script>
 <script data-goatcounter="https://emilendres.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
